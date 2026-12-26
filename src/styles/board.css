@@ -849,3 +849,13 @@ html[data-theme='night'] .board-surface {
   opacity: 0.38;
   cursor: not-allowed;
 }
+
+.clipping-body img,
+.reader-body img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 10px auto;
+  border: 1px solid rgba(58, 44, 28, 0.35);
+  box-shadow: 0 2px 8px rgba(58, 44, 28, 0.25);
+}

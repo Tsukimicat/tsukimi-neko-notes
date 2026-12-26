@@ -1,0 +1,396 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const rawNotes = await getCollection('notes');
+
+// Pinned first, then newest date first
+const sortedNotes = [...rawNotes].sort((a, b) => {
+  if (a.data.pinned !== b.data.pinned) return a.data.pinned ? -1 : 1;
+  return b.data.date.getTime() - a.data.date.getTime();
+});
+
+const papers = ['newsprint', 'aged', 'cream', 'manila', 'kraft'] as const;
+const pinStyles = ['red-tack', 'brass-tack', 'tape', 'clip', 'teal-tack'] as const;
+const tilts = [-1.4, 0.9, -0.6, 1.3, -1.1, 0.6, -0.9, 1.1];
+
+const renderedNotes = await Promise.all(
+  sortedNotes.map(async (note, idx) => {
+    const { Content } = await render(note);
+    const plainText = (note.body ?? '').replace(/[#>*_`[\]()-]/g, '').replace(/\s+/g, '');
+    const dateStr = note.data.date.toISOString().slice(0, 10).replace(/-/g, '.');
+    return {
+      id: note.id,
+      serial: String(sortedNotes.length - idx).padStart(3, '0'),
+      title: note.data.title ?? '',
+      dateStr,
+      tags: note.data.tags,
+      pinned: note.data.pinned,
+      stamp: note.data.stamp ?? (note.data.pinned ? '置顶剪报' : ''),
+      paper: note.data.paper ?? papers[idx % papers.length],
+      pinStyle: note.data.pinStyle ?? pinStyles[idx % pinStyles.length],
+      tilt: `${tilts[idx % tilts.length]}deg`,
+      charCount: plainText.length,
+      searchText: `${note.data.title ?? ''} ${note.data.tags.join(' ')} ${note.body ?? ''}`.toLowerCase(),
+      Content,
+    };
+  })
+);
+
+// Collect unique tags ordered by frequency
+const tagCounts = new Map<string, number>();
+for (const n of renderedNotes) {
+  for (const t of n.tags) {
+    tagCounts.set(t, (tagCounts.get(t) ?? 0) + 1);
+  }
+}
+const allTags = [...tagCounts.entries()].sort((a, b) => b[1] - a[1]);
+
+const totalWords = renderedNotes.reduce((sum, n) => sum + n.charCount, 0);
+const latestDate = renderedNotes[0]?.dateStr ?? '----.--.--';
+---
+
+<BaseLayout title="月见猫の灵感 · 旧报公告栏">
+  <!-- Newspaper Masthead -->
+  <header class="masthead paper-texture">
+    <div class="masthead-meta">
+      <span>VOL. 01 · NO. {String(renderedNotes.length).padStart(2, '0')}</span>
+      <span>最新张贴：{latestDate}</span>
+      <span>旧报剪贴 · 私人档案</span>
+    </div>
+
+    <div class="masthead-title-row">
+      <svg class="masthead-emblem" viewBox="0 0 64 64" aria-hidden="true">
+        <defs>
+          <filter id="stamp-rough" x="-10%" y="-10%" width="120%" height="120%">
+            <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="7" result="noise" />
+            <feDisplacementMap in="SourceGraphic" in2="noise" scale="1.1" xChannelSelector="R" yChannelSelector="G" />
+          </filter>
+        </defs>
+        <g filter="url(#stamp-rough)">
+          <!-- Hand-pressed double seal ring -->
+          <circle cx="32" cy="32" r="28" fill="none" stroke="#9f362b" stroke-width="2.4" />
+          <circle cx="32" cy="32" r="24" fill="none" stroke="#9f362b" stroke-width="0.95" stroke-dasharray="4 2" />
+          <!-- Pure tilted crescent moon -->
+          <path d="M35 12a20 20 0 1 0 16 32 15.5 15.5 0 1 1-16-32z" fill="#9f362b" />
+          <!-- Tiny cat paw prints replacing stars in the empty space -->
+          <g transform="translate(41 21) rotate(24) scale(0.24)" fill="#9f362b">
+            <ellipse cx="0" cy="4" rx="9.5" ry="7.2" />
+            <ellipse cx="-11" cy="-6" rx="3.5" ry="4.6" transform="rotate(-24 -11 -6)" />
+            <ellipse cx="-4.2" cy="-13" rx="3.4" ry="4.6" transform="rotate(-8 -4.2 -13)" />
+            <ellipse cx="4.2" cy="-13" rx="3.4" ry="4.6" transform="rotate(8 4.2 -13)" />
+            <ellipse cx="11" cy="-6" rx="3.5" ry="4.6" transform="rotate(24 11 -6)" />
+          </g>
+          <g transform="translate(48 29) rotate(42) scale(0.18)" fill="#9f362b">
+            <ellipse cx="0" cy="4" rx="9.5" ry="7.2" />
+            <ellipse cx="-11" cy="-6" rx="3.5" ry="4.6" transform="rotate(-24 -11 -6)" />
+            <ellipse cx="-4.2" cy="-13" rx="3.4" ry="4.6" transform="rotate(-8 -4.2 -13)" />
+            <ellipse cx="4.2" cy="-13" rx="3.4" ry="4.6" transform="rotate(8 4.2 -13)" />
+            <ellipse cx="11" cy="-6" rx="3.5" ry="4.6" transform="rotate(24 11 -6)" />
+          </g>
+          <g transform="translate(34 29) rotate(-14) scale(0.21)" fill="#9f362b">
+            <ellipse cx="0" cy="4" rx="9.5" ry="7.2" />
+            <ellipse cx="-11" cy="-6" rx="3.5" ry="4.6" transform="rotate(-24 -11 -6)" />
+            <ellipse cx="-4.2" cy="-13" rx="3.4" ry="4.6" transform="rotate(-8 -4.2 -13)" />
+            <ellipse cx="4.2" cy="-13" rx="3.4" ry="4.6" transform="rotate(8 4.2 -13)" />
+            <ellipse cx="11" cy="-6" rx="3.5" ry="4.6" transform="rotate(24 11 -6)" />
+          </g>
+        </g>
+      </svg>
+      <h1 class="masthead-title">月见猫の灵感</h1>
+    </div>
+
+    <div class="masthead-subrow">
+      <p class="masthead-tagline">夜色未深，先把路过的念头钉在公告栏上。</p>
+      <button type="button" class="theme-toggle" id="themeToggle" aria-label="切换日光与深夜台灯模式">
+        深夜台灯
+      </button>
+    </div>
+  </header>
+
+  <!-- Pinned Index / Filter Strip -->
+  <section class="control-strip paper-texture" aria-label="检索与筛选">
+    <div class="control-top">
+      <div class="search-wrap">
+        <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="11" cy="11" r="7" />
+          <path d="M20 20l-3.5-3.5" />
+        </svg>
+        <input
+          type="search"
+          id="searchInput"
+          class="search-input"
+          placeholder="检索剪报标题、正文或标签…"
+          autocomplete="off"
+        />
+      </div>
+      <button type="button" id="randomBtn" class="random-btn">随机翻阅一张</button>
+      <span class="result-count" id="resultCount">共 {renderedNotes.length} 张剪报</span>
+    </div>
+
+    <div class="tag-bar" id="tagBar">
+      <button type="button" class="tag-btn active" data-tag="__all__">全部 ({renderedNotes.length})</button>
+      {allTags.map(([tag, count]) => (
+        <button type="button" class="tag-btn" data-tag={tag}>
+          #{tag} ({count})
+        </button>
+      ))}
+    </div>
+  </section>
+
+  <!-- Bulletin Board Clippings -->
+  <main>
+    <div class="board-grid" id="boardGrid">
+      {renderedNotes.map((note, idx) => (
+        <article
+          class="clipping paper-texture"
+          data-index={idx}
+          data-paper={note.paper}
+          data-tags={note.tags.join(',')}
+          data-search={note.searchText}
+          data-date={note.dateStr}
+          data-serial={note.serial}
+          data-title={note.title}
+          data-stamp={note.stamp}
+          style={`--tilt: ${note.tilt};`}
+          tabindex="0"
+          role="button"
+          aria-label={note.title ? `展开剪报：${note.title}` : `展开第 ${note.serial} 号剪报`}
+        >
+          <span class={`fastener fastener--${note.pinStyle}`} aria-hidden="true" />
+
+          <div class="clipping-header">
+            <span>NO. {note.serial} · {note.dateStr}</span>
+            {note.stamp && <span class="stamp">{note.stamp}</span>}
+          </div>
+
+          {note.title && <h2 class="clipping-title">{note.title}</h2>}
+
+          <div class="clipping-body">
+            <note.Content />
+          </div>
+
+          <div class="clipping-footer">
+            <div class="clipping-tags">
+              {note.tags.map((tag) => (
+                <span class="clipping-tag">#{tag}</span>
+              ))}
+            </div>
+            <span class="expand-hint">展开 ↗</span>
+          </div>
+        </article>
+      ))}
+    </div>
+
+    <div class="empty-state paper-texture" id="emptyState">
+      <p>公告栏上暂时没有符合条件的剪报。</p>
+      <p>换个关键词试试，或点「全部」重新查看。</p>
+    </div>
+  </main>
+
+  <!-- Colophon Footer -->
+  <footer class="colophon paper-texture">
+    <div class="colophon-stats">
+      已归档 {renderedNotes.length} 张剪报 · 累计约 {totalWords} 字
+    </div>
+    <div>
+      在 <code>src/content/notes/</code> 新建 Markdown 文件并推送到 GitHub，即可贴上一张新灵感。
+    </div>
+  </footer>
+
+  <!-- Broadsheet Reader Modal -->
+  <div class="reader-backdrop" id="readerBackdrop" role="dialog" aria-modal="true" aria-labelledby="readerTitle">
+    <div class="reader-sheet paper-texture" id="readerSheet">
+      <button type="button" class="reader-close" id="readerClose">收起 ×</button>
+      <div class="reader-meta" id="readerMeta"></div>
+      <h2 class="reader-title" id="readerTitle"></h2>
+      <div class="reader-body" id="readerBody"></div>
+      <div class="reader-nav">
+        <button type="button" class="reader-nav-btn" id="readerPrev">← 上一张</button>
+        <button type="button" class="reader-nav-btn" id="readerRandom">再翻一张</button>
+        <button type="button" class="reader-nav-btn" id="readerNext">下一张 →</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const root = document.documentElement;
+    const themeToggle = document.getElementById('themeToggle');
+    const searchInput = document.getElementById('searchInput') as HTMLInputElement | null;
+    const tagButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('#tagBar .tag-btn'));
+    const cards = Array.from(document.querySelectorAll<HTMLElement>('#boardGrid .clipping'));
+    const resultCount = document.getElementById('resultCount');
+    const emptyState = document.getElementById('emptyState');
+    const randomBtn = document.getElementById('randomBtn');
+
+    // Reader Modal Elements
+    const backdrop = document.getElementById('readerBackdrop');
+    const readerClose = document.getElementById('readerClose');
+    const readerMeta = document.getElementById('readerMeta');
+    const readerTitle = document.getElementById('readerTitle');
+    const readerBody = document.getElementById('readerBody');
+    const readerPrev = document.getElementById('readerPrev') as HTMLButtonElement | null;
+    const readerNext = document.getElementById('readerNext') as HTMLButtonElement | null;
+    const readerRandom = document.getElementById('readerRandom');
+
+    // Theme toggle
+    function syncThemeLabel() {
+      if (!themeToggle) return;
+      themeToggle.textContent = root.getAttribute('data-theme') === 'night' ? '日光软木' : '深夜台灯';
+    }
+    syncThemeLabel();
+
+    themeToggle?.addEventListener('click', () => {
+      const next = root.getAttribute('data-theme') === 'night' ? 'day' : 'night';
+      if (next === 'night') {
+        root.setAttribute('data-theme', 'night');
+      } else {
+        root.removeAttribute('data-theme');
+      }
+      try {
+        localStorage.setItem('tsukimi-theme', next);
+      } catch (_) {}
+      syncThemeLabel();
+    });
+
+    // Filtering
+    let activeTag = '__all__';
+
+    function getVisibleCards() {
+      return cards.filter((c) => !c.classList.contains('is-hidden'));
+    }
+
+    function applyFilter() {
+      const query = (searchInput?.value ?? '').trim().toLowerCase();
+      let visible = 0;
+
+      for (const card of cards) {
+        const tags = (card.dataset.tags ?? '').split(',').filter(Boolean);
+        const searchText = card.dataset.search ?? '';
+        const matchTag = activeTag === '__all__' || tags.includes(activeTag);
+        const matchQuery = !query || searchText.includes(query);
+
+        if (matchTag && matchQuery) {
+          card.classList.remove('is-hidden');
+          visible++;
+        } else {
+          card.classList.add('is-hidden');
+        }
+      }
+
+      if (resultCount) {
+        resultCount.textContent = `显示 ${visible} / ${cards.length} 张剪报`;
+      }
+      if (emptyState) {
+        emptyState.classList.toggle('is-visible', visible === 0);
+      }
+    }
+
+    searchInput?.addEventListener('input', applyFilter);
+
+    for (const btn of tagButtons) {
+      btn.addEventListener('click', () => {
+        activeTag = btn.dataset.tag ?? '__all__';
+        for (const b of tagButtons) b.classList.toggle('active', b === btn);
+        applyFilter();
+      });
+    }
+
+    // Reader Modal
+    let currentCard: HTMLElement | null = null;
+
+    function openReader(card: HTMLElement) {
+      if (!backdrop || !readerMeta || !readerTitle || !readerBody) return;
+      currentCard = card;
+
+      const serial = card.dataset.serial ?? '';
+      const date = card.dataset.date ?? '';
+      const tags = (card.dataset.tags ?? '')
+        .split(',')
+        .filter(Boolean)
+        .map((t) => `#${t}`)
+        .join('  ');
+      const title = card.dataset.title ?? '';
+      const bodyEl = card.querySelector('.clipping-body');
+
+      readerMeta.textContent = `NO. ${serial}  ·  ${date}${tags ? `  ·  ${tags}` : ''}`;
+      if (title) {
+        readerTitle.textContent = title;
+        readerTitle.style.display = 'block';
+      } else {
+        readerTitle.textContent = '';
+        readerTitle.style.display = 'none';
+      }
+      readerBody.innerHTML = bodyEl ? bodyEl.innerHTML : '';
+
+      const visible = getVisibleCards();
+      const pos = visible.indexOf(card);
+      if (readerPrev) readerPrev.disabled = pos <= 0;
+      if (readerNext) readerNext.disabled = pos < 0 || pos >= visible.length - 1;
+
+      backdrop.classList.add('is-open');
+      document.body.style.overflow = 'hidden';
+
+      cards.forEach((c) => c.classList.remove('is-highlight'));
+      card.classList.add('is-highlight');
+    }
+
+    function closeReader() {
+      if (!backdrop) return;
+      backdrop.classList.remove('is-open');
+      document.body.style.overflow = '';
+    }
+
+    function openRandomCard() {
+      const visible = getVisibleCards();
+      const pool = visible.length > 0 ? visible : cards;
+      if (pool.length === 0) return;
+
+      let candidates = pool;
+      if (pool.length > 1 && currentCard) {
+        candidates = pool.filter((c) => c !== currentCard);
+      }
+      const picked = candidates[Math.floor(Math.random() * candidates.length)];
+      picked.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      openReader(picked);
+    }
+
+    for (const card of cards) {
+      card.addEventListener('click', () => openReader(card));
+      card.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          openReader(card);
+        }
+      });
+    }
+
+    randomBtn?.addEventListener('click', openRandomCard);
+    readerRandom?.addEventListener('click', openRandomCard);
+    readerClose?.addEventListener('click', closeReader);
+
+    backdrop?.addEventListener('click', (e) => {
+      if (e.target === backdrop) closeReader();
+    });
+
+    readerPrev?.addEventListener('click', () => {
+      if (!currentCard) return;
+      const visible = getVisibleCards();
+      const pos = visible.indexOf(currentCard);
+      if (pos > 0) openReader(visible[pos - 1]);
+    });
+
+    readerNext?.addEventListener('click', () => {
+      if (!currentCard) return;
+      const visible = getVisibleCards();
+      const pos = visible.indexOf(currentCard);
+      if (pos >= 0 && pos < visible.length - 1) openReader(visible[pos + 1]);
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && backdrop?.classList.contains('is-open')) {
+        closeReader();
+      }
+    });
+  </script>
+</BaseLayout>

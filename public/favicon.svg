@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <rect width="64" height="64" rx="10" fill="#efe4c9"/>
+  <g transform="rotate(-7 32 32)">
+    <!-- Hand-pressed double seal ring -->
+    <circle cx="32" cy="32" r="27.5" fill="none" stroke="#9f362b" stroke-width="2.5"/>
+    <circle cx="32" cy="32" r="23.5" fill="none" stroke="#9f362b" stroke-width="1" stroke-dasharray="4 2"/>
+    <!-- Pure tilted crescent moon -->
+    <path d="M35 12a20 20 0 1 0 16 32 15.5 15.5 0 1 1-16-32z" fill="#9f362b"/>
+    <!-- Tiny cat paw prints in the open space instead of stars -->
+    <g transform="translate(41 21) rotate(24) scale(0.24)" fill="#9f362b">
+      <ellipse cx="0" cy="4" rx="9.5" ry="7.2"/>
+      <ellipse cx="-11" cy="-6" rx="3.5" ry="4.6" transform="rotate(-24 -11 -6)"/>
+      <ellipse cx="-4.2" cy="-13" rx="3.4" ry="4.6" transform="rotate(-8 -4.2 -13)"/>
+      <ellipse cx="4.2" cy="-13" rx="3.4" ry="4.6" transform="rotate(8 4.2 -13)"/>
+      <ellipse cx="11" cy="-6" rx="3.5" ry="4.6" transform="rotate(24 11 -6)"/>
+    </g>
+    <g transform="translate(48 29) rotate(42) scale(0.18)" fill="#9f362b">
+      <ellipse cx="0" cy="4" rx="9.5" ry="7.2"/>
+      <ellipse cx="-11" cy="-6" rx="3.5" ry="4.6" transform="rotate(-24 -11 -6)"/>
+      <ellipse cx="-4.2" cy="-13" rx="3.4" ry="4.6" transform="rotate(-8 -4.2 -13)"/>
+      <ellipse cx="4.2" cy="-13" rx="3.4" ry="4.6" transform="rotate(8 4.2 -13)"/>
+      <ellipse cx="11" cy="-6" rx="3.5" ry="4.6" transform="rotate(24 11 -6)"/>
+    </g>
+    <g transform="translate(34 29) rotate(-14) scale(0.21)" fill="#9f362b">
+      <ellipse cx="0" cy="4" rx="9.5" ry="7.2"/>
+      <ellipse cx="-11" cy="-6" rx="3.5" ry="4.6" transform="rotate(-24 -11 -6)"/>
+      <ellipse cx="-4.2" cy="-13" rx="3.4" ry="4.6" transform="rotate(-8 -4.2 -13)"/>
+      <ellipse cx="4.2" cy="-13" rx="3.4" ry="4.6" transform="rotate(8 4.2 -13)"/>
+      <ellipse cx="11" cy="-6" rx="3.5" ry="4.6" transform="rotate(24 11 -6)"/>
+    </g>
+  </g>
+</svg>

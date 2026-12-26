@@ -1,0 +1,39 @@
+---
+import '../styles/board.css';
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+
+const {
+  title = '月见猫の灵感',
+  description = '钉在旧软木公告栏上的泛黄剪报与日常灵感。',
+} = Astro.props;
+---
+
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/svg+xml" href={`${import.meta.env.BASE_URL}favicon.svg`} />
+    <meta name="description" content={description} />
+    <title>{title}</title>
+    <script is:inline>
+      try {
+        const saved = localStorage.getItem('tsukimi-theme');
+        if (saved === 'night') {
+          document.documentElement.setAttribute('data-theme', 'night');
+        }
+      } catch (_) {}
+    </script>
+  </head>
+  <body>
+    <div class="board-frame">
+      <div class="board-surface">
+        <slot />
+      </div>
+    </div>
+  </body>
+</html>

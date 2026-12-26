@@ -60,56 +60,72 @@ const baseUrl = import.meta.env.BASE_URL;
   </header>
 
   <main class="writer-shell">
-    <!-- Local-only GitHub Token Configuration -->
-    <section class="writer-card paper-texture" aria-label="GitHub 连接设置">
-      <div class="writer-card-head">
-        <h2 class="writer-card-title">1. GitHub 连接凭证（仅保存在本机浏览器）</h2>
-        <span class="token-badge" id="tokenBadge">未配置 Token</span>
-      </div>
+    <!-- Local-only GitHub Token Configuration (Collapsed Rolled Invitation Scroll by default) -->
+    <section class="scroll-invite" id="scrollInvite" aria-label="GitHub 通行函">
+      <button type="button" class="scroll-tube" id="scrollOpenBtn" aria-expanded="false" aria-controls="scrollBody">
+        <span class="scroll-ribbon" aria-hidden="true"></span>
+        <span class="scroll-tube-text" id="scrollTubeText">GitHub 通行函 · 未配置</span>
+        <span class="scroll-wax-seal" id="scrollWaxSeal" aria-hidden="true">印</span>
+        <span class="scroll-tube-hint">点击展开 ▾</span>
+      </button>
 
-      <p class="token-help">
-        去
-        <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener noreferrer">
-          GitHub 创建 Fine-grained Token
-        </a>
-        ：Repository access 选 <strong>Only select repositories → tsukimi-neko-notes</strong>，Permissions 里把
-        <strong>Contents</strong> 设为 <strong>Read and write</strong>。Token 只存储在你当前浏览器的
-        <code>localStorage</code> 中，不会写进网站代码。
-      </p>
+      <div class="scroll-body" id="scrollBody">
+        <div class="scroll-body-inner">
+          <div class="scroll-letter paper-texture">
+            <div class="writer-card-head">
+              <h2 class="writer-card-title">GitHub 通行函（仅保存在本机浏览器）</h2>
+              <div class="masthead-actions">
+                <span class="token-badge" id="tokenBadge">未配置 Token</span>
+                <button type="button" class="scroll-collapse-btn" id="scrollCloseBtn">卷起收好 ↑</button>
+              </div>
+            </div>
 
-      <div class="writer-grid">
-        <div class="field">
-          <label class="field-label" for="repoInput">仓库（owner/repo）</label>
-          <input id="repoInput" class="field-input is-mono" type="text" value="Tsukimicat/tsukimi-neko-notes" />
+            <p class="token-help">
+              去
+              <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener noreferrer">
+                GitHub 创建 Fine-grained Token
+              </a>
+              ：Repository access 选 <strong>Only select repositories → tsukimi-neko-notes</strong>，Permissions 里把
+              <strong>Contents</strong> 设为 <strong>Read and write</strong>。Token 只存储在你当前浏览器的
+              <code>localStorage</code> 中，不会写进网站代码。
+            </p>
+
+            <div class="writer-grid">
+              <div class="field">
+                <label class="field-label" for="repoInput">仓库（owner/repo）</label>
+                <input id="repoInput" class="field-input is-mono" type="text" value="Tsukimicat/tsukimi-neko-notes" />
+              </div>
+              <div class="field">
+                <label class="field-label" for="branchInput">分支</label>
+                <input id="branchInput" class="field-input is-mono" type="text" value="main" />
+              </div>
+            </div>
+
+            <div class="field">
+              <label class="field-label" for="tokenInput">Personal Access Token（Fine-grained）</label>
+              <input
+                id="tokenInput"
+                class="field-input is-mono"
+                type="password"
+                placeholder="github_pat_..."
+                autocomplete="off"
+              />
+            </div>
+
+            <div class="btn-row">
+              <button type="button" class="writer-btn" id="saveTokenBtn">保存到本机并验证</button>
+              <button type="button" class="writer-btn" id="clearTokenBtn">清除本机 Token</button>
+            </div>
+            <div class="writer-status" id="tokenStatus"></div>
+          </div>
         </div>
-        <div class="field">
-          <label class="field-label" for="branchInput">分支</label>
-          <input id="branchInput" class="field-input is-mono" type="text" value="main" />
-        </div>
       </div>
-
-      <div class="field">
-        <label class="field-label" for="tokenInput">Personal Access Token（Fine-grained）</label>
-        <input
-          id="tokenInput"
-          class="field-input is-mono"
-          type="password"
-          placeholder="github_pat_..."
-          autocomplete="off"
-        />
-      </div>
-
-      <div class="btn-row">
-        <button type="button" class="writer-btn" id="saveTokenBtn">保存到本机并验证</button>
-        <button type="button" class="writer-btn" id="clearTokenBtn">清除本机 Token</button>
-      </div>
-      <div class="writer-status" id="tokenStatus"></div>
     </section>
 
     <!-- Clipping Composer -->
     <section class="writer-card paper-texture" aria-label="编辑新剪报">
       <div class="writer-card-head">
-        <h2 class="writer-card-title">2. 写下灵感或贴一张照片</h2>
+        <h2 class="writer-card-title">写下灵感或贴一张照片</h2>
         <span class="token-badge">自动生成 Markdown</span>
       </div>
 
@@ -255,6 +271,28 @@ const baseUrl = import.meta.env.BASE_URL;
     const saveTokenBtn = document.getElementById('saveTokenBtn') as HTMLButtonElement;
     const clearTokenBtn = document.getElementById('clearTokenBtn') as HTMLButtonElement;
 
+    // Rolled invitation scroll toggle
+    const scrollInvite = document.getElementById('scrollInvite')!;
+    const scrollOpenBtn = document.getElementById('scrollOpenBtn') as HTMLButtonElement;
+    const scrollCloseBtn = document.getElementById('scrollCloseBtn') as HTMLButtonElement;
+    const scrollTubeText = document.getElementById('scrollTubeText')!;
+    const scrollWaxSeal = document.getElementById('scrollWaxSeal')!;
+
+    function setScrollOpen(open: boolean) {
+      scrollInvite.classList.toggle('is-open', open);
+      scrollOpenBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    }
+
+    function syncScrollState(connected: boolean, label?: string) {
+      scrollWaxSeal.classList.toggle('is-ok', connected);
+      scrollWaxSeal.textContent = connected ? '✓' : '印';
+      scrollTubeText.textContent = label ?? (connected ? 'GitHub 通行函 · 已连接' : 'GitHub 通行函 · 未配置');
+      tokenBadge.classList.toggle('is-ok', connected);
+    }
+
+    scrollOpenBtn.addEventListener('click', () => setScrollOpen(true));
+    scrollCloseBtn.addEventListener('click', () => setScrollOpen(false));
+
     const noteForm = document.getElementById('noteForm') as HTMLFormElement;
     const titleInput = document.getElementById('titleInput') as HTMLInputElement;
     const dateInput = document.getElementById('dateInput') as HTMLInputElement;
@@ -289,7 +327,7 @@ const baseUrl = import.meta.env.BASE_URL;
       if (savedToken) {
         tokenInput.value = savedToken;
         tokenBadge.textContent = '已保存 Token';
-        tokenBadge.classList.add('is-ok');
+        syncScrollState(true, 'GitHub 通行函 · 已保存');
       }
     } catch (_) {}
 
@@ -341,7 +379,7 @@ const baseUrl = import.meta.env.BASE_URL;
           localStorage.setItem(KEY_TOKEN, token);
         } catch (_) {}
         tokenBadge.textContent = canPush ? '已连接（可写入）' : '已连接（仅只读）';
-        tokenBadge.classList.toggle('is-ok', canPush);
+        syncScrollState(canPush, canPush ? 'GitHub 通行函 · 已连接' : 'GitHub 通行函 · 仅只读');
         showStatus(
           tokenStatus,
           canPush
@@ -362,7 +400,7 @@ const baseUrl = import.meta.env.BASE_URL;
       } catch (_) {}
       tokenInput.value = '';
       tokenBadge.textContent = '未配置 Token';
-      tokenBadge.classList.remove('is-ok');
+      syncScrollState(false, 'GitHub 通行函 · 未配置');
       showStatus(tokenStatus, '已从本机浏览器清除 Token。');
     });
 
@@ -481,7 +519,8 @@ const baseUrl = import.meta.env.BASE_URL;
       const token = (tokenInput.value.trim() || localStorage.getItem(KEY_TOKEN) || '').trim();
 
       if (!token) {
-        showStatus(publishStatus, '请先在上方填写并保存你的 GitHub Fine-grained Token。', 'err');
+        setScrollOpen(true);
+        showStatus(publishStatus, '请先展开上方「GitHub 通行函」，填写并保存你的 Fine-grained Token。', 'err');
         return;
       }
 

@@ -169,27 +169,16 @@ const latestDate = renderedNotes[0]?.dateStr ?? '----.--.--';
           {note.title && <h2 class="clipping-title">{note.title}</h2>}
 
           {note.image && (
-            <figure class="film-wrap" style="margin: 0;">
-              <div class="film-frame">
-                <div class="film-edge-label">
-                  <span>TSUKIMI 400</span>
-                  <span>▶ {note.serial}A</span>
-                </div>
-                <div class="film-sprockets" aria-hidden="true" />
-                <div class="film-photo-box">
-                  <img
-                    src={note.image}
-                    alt={note.imageCaption || note.title || `第 ${note.serial} 号胶片贴纸`}
-                    loading="lazy"
-                  />
-                </div>
-                <div class="film-sprockets" aria-hidden="true" />
-                <div class="film-edge-label">
-                  <span>DX</span>
-                  <span>{note.dateStr}</span>
-                </div>
+            <figure class="film-wrap photo-print-wrap">
+              <div class="photo-print">
+                <img
+                  class="photo-print-img"
+                  src={note.image}
+                  alt={note.imageCaption || note.title || `第 ${note.serial} 号冲印照片`}
+                  loading="lazy"
+                />
               </div>
-              {note.imageCaption && <figcaption class="film-caption">{note.imageCaption}</figcaption>}
+              {note.imageCaption && <figcaption class="photo-caption">{note.imageCaption}</figcaption>}
             </figure>
           )}
 

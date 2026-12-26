@@ -62,9 +62,16 @@ const baseUrl = import.meta.env.BASE_URL;
   <main class="writer-shell">
     <!-- Local-only GitHub Token Configuration (Collapsed Rolled Invitation Scroll by default) -->
     <section class="scroll-invite" id="scrollInvite" aria-label="GitHub 通行函">
-      <button type="button" class="scroll-tube" id="scrollOpenBtn" aria-expanded="false" aria-controls="scrollBody">
+      <button
+        type="button"
+        class="scroll-tube"
+        id="scrollOpenBtn"
+        aria-expanded="false"
+        aria-controls="scrollBody"
+        aria-label="解开红绳，展开 GitHub 通行函"
+        title="点击解开"
+      >
         <span class="scroll-ribbon" aria-hidden="true"></span>
-        <span class="scroll-tube-text" id="scrollTubeText">GitHub 通行函 · 未配置</span>
         <span class="scroll-knot" id="scrollKnot" aria-hidden="true">
           <svg viewBox="0 0 60 44" width="50" height="36">
             <!-- Left & right bow loops -->
@@ -77,7 +84,6 @@ const baseUrl = import.meta.env.BASE_URL;
             <ellipse class="knot-core" cx="30" cy="20" rx="4.2" ry="3.4" fill="#9f362b" stroke="#6c1f17" stroke-width="0.9" />
           </svg>
         </span>
-        <span class="scroll-tube-hint">点击解开 ▾</span>
       </button>
 
       <div class="scroll-body" id="scrollBody">
@@ -286,7 +292,6 @@ const baseUrl = import.meta.env.BASE_URL;
     const scrollInvite = document.getElementById('scrollInvite')!;
     const scrollOpenBtn = document.getElementById('scrollOpenBtn') as HTMLButtonElement;
     const scrollCloseBtn = document.getElementById('scrollCloseBtn') as HTMLButtonElement;
-    const scrollTubeText = document.getElementById('scrollTubeText')!;
     const scrollKnot = document.getElementById('scrollKnot')!;
 
     function setScrollOpen(open: boolean) {
@@ -294,9 +299,8 @@ const baseUrl = import.meta.env.BASE_URL;
       scrollOpenBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
     }
 
-    function syncScrollState(connected: boolean, label?: string) {
+    function syncScrollState(connected: boolean, _label?: string) {
       scrollKnot.classList.toggle('is-ok', connected);
-      scrollTubeText.textContent = label ?? (connected ? 'GitHub 通行函 · 已连接' : 'GitHub 通行函 · 未配置');
       tokenBadge.classList.toggle('is-ok', connected);
     }
 

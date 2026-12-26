@@ -1217,18 +1217,18 @@ html[data-theme='night'] .board-surface {
   width: 100%;
 }
 
-/* Collapsed Rolled Paper Cylinder */
+/* Collapsed Rolled Paper Scroll (only left side curled, no text) */
 .scroll-tube {
   appearance: none;
   position: relative;
   width: 100%;
+  height: 46px;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 14px;
-  padding: 15px 46px;
+  padding: 0 28px;
   border: 1px solid rgba(86, 58, 28, 0.42);
-  border-radius: 18px;
+  border-radius: 18px 4px 4px 18px;
   cursor: pointer;
   color: var(--ink);
   font-family: var(--font-serif);
@@ -1256,13 +1256,13 @@ html[data-theme='night'] .board-surface {
     0 8px 18px rgba(32, 18, 6, 0.32);
 }
 
-/* Coiled paper cylinder end caps */
-.scroll-tube::before,
-.scroll-tube::after {
+/* Single coiled paper end cap on the LEFT side only */
+.scroll-tube::before {
   content: '';
   position: absolute;
   top: 2px;
   bottom: 2px;
+  left: -4px;
   width: 22px;
   border-radius: 50%;
   background:
@@ -1275,14 +1275,6 @@ html[data-theme='night'] .board-surface {
     );
   border: 1px solid rgba(86, 58, 28, 0.45);
   box-shadow: inset 0 0 4px rgba(68, 42, 16, 0.35);
-}
-
-.scroll-tube::before {
-  left: -4px;
-}
-
-.scroll-tube::after {
-  right: -4px;
 }
 
 /* Thin crimson twine cord wrapping the center of the rolled tube */
@@ -1397,26 +1389,18 @@ html[data-theme='night'] .board-surface {
     var(--card-shadow);
 }
 
-/* Top & bottom rolled bar edges when unrolled */
-.scroll-letter::before,
-.scroll-letter::after {
+/* Rolled curl only on the top edge when unrolled */
+.scroll-letter::before {
   content: '';
   position: absolute;
   left: -6px;
   right: -6px;
+  top: -6px;
   height: 11px;
   border-radius: 6px;
   background: linear-gradient(180deg, #eadbc0 0%, #c9ad7e 65%, #a98655 100%);
   border: 1px solid rgba(82, 54, 24, 0.45);
   box-shadow: 0 2px 5px rgba(32, 18, 6, 0.26);
-}
-
-.scroll-letter::before {
-  top: -6px;
-}
-
-.scroll-letter::after {
-  bottom: -6px;
 }
 
 .scroll-collapse-btn {

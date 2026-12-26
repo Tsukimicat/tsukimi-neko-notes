@@ -918,33 +918,6 @@ html[data-theme='night'] .board-surface {
   cursor: not-allowed;
 }
 
-/* ============================================
-   On-site Writer Desk (/write)
-   ============================================ */
-.masthead-actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-}
-
-.write-entry-link {
-  display: inline-block;
-  border: 1px solid var(--stamp-red);
-  color: var(--stamp-red);
-  text-decoration: none;
-  font-family: var(--font-mono);
-  font-size: 0.75rem;
-  padding: 4px 10px;
-  letter-spacing: 0.04em;
-  transition: background-color 0.2s ease, color 0.2s ease;
-}
-
-.write-entry-link:hover {
-  background: var(--stamp-red);
-  color: #f9f3e8;
-}
-
 .clipping-body img,
 .reader-body img {
   display: block;

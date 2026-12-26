@@ -614,6 +614,108 @@ html[data-theme='night'] .board-surface {
   letter-spacing: 0.02em;
 }
 
+/* 35mm Analog Film Frame Sticker */
+.film-frame {
+  margin: 6px -4px 12px;
+  padding: 6px 9px 7px;
+  background:
+    linear-gradient(160deg, #27211d 0%, #191512 52%, #221c18 100%);
+  border-radius: 3px;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 240, 210, 0.12),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.55),
+    0 3px 8px rgba(24, 15, 6, 0.34);
+  transform: rotate(-0.45deg);
+  transition: transform 0.2s ease;
+}
+
+.clipping:hover .film-frame {
+  transform: rotate(0deg);
+}
+
+.film-sprockets {
+  height: 11px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 1px 2px;
+  background-image: repeating-linear-gradient(
+    90deg,
+    transparent 0px,
+    transparent 6px,
+    rgba(232, 216, 184, 0.84) 6px,
+    rgba(232, 216, 184, 0.84) 17px,
+    transparent 17px,
+    transparent 28px
+  );
+  background-size: 100% 7px;
+  background-position: center;
+  background-repeat: no-repeat;
+  opacity: 0.9;
+}
+
+.film-edge-label {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 2px 3px 3px;
+  font-family: var(--font-mono);
+  font-size: 0.54rem;
+  letter-spacing: 0.1em;
+  color: #d4a157;
+  text-transform: uppercase;
+  user-select: none;
+}
+
+.film-photo-box {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid rgba(255, 236, 200, 0.1);
+  background: #120f0d;
+  border-radius: 1px;
+}
+
+.film-photo-box img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 300px;
+  object-fit: cover;
+  filter: sepia(0.14) contrast(1.04) saturate(0.92);
+  transition: filter 0.25s ease, transform 0.3s ease;
+}
+
+.clipping:hover .film-photo-box img {
+  filter: sepia(0.04) contrast(1.02) saturate(1.02);
+  transform: scale(1.015);
+}
+
+.film-caption {
+  margin: 6px 2px 2px;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
+  color: var(--ink-muted);
+  text-align: center;
+}
+
+/* Larger film display inside the reader modal */
+.reader-film {
+  margin: 10px 0 18px;
+}
+
+.reader-film .film-frame {
+  margin: 0;
+  padding: 8px 12px 9px;
+  transform: none;
+}
+
+.reader-film .film-photo-box img {
+  max-height: 460px;
+  filter: sepia(0.06) contrast(1.02);
+}
+
 .clipping-body {
   font-size: 0.96rem;
   line-height: 1.78;

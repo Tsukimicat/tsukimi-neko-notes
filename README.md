@@ -19,9 +19,11 @@ title: 可选标题
 date: 2026-12-27
 tags: [灵感, 夜晚]
 pinned: false
-paper: aged       # 可选：newsprint | aged | cream | manila | kraft
-pinStyle: tape    # 可选：red-tack | brass-tack | teal-tack | tape | clip
-stamp: 置顶剪报    # 可选：卡片右上角的印章文字
+paper: aged                  # 可选：newsprint | aged | cream | manila | kraft
+pinStyle: tape               # 可选：red-tack | brass-tack | teal-tack | tape | clip
+stamp: 置顶剪报               # 可选：卡片右上角的印章文字
+image: /images/demo.jpg      # 可选：放进 public/images/ 或填完整图片 URL（自动套上 35mm 胶片边框）
+imageCaption: 晚风与窗灯      # 可选：胶片下方的打字机短注
 ---
 
 在这里写下你想留住的文字，支持 **加粗**、> 引用 和列表。

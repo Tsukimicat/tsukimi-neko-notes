@@ -30,6 +30,8 @@ const renderedNotes = await Promise.all(
       paper: note.data.paper ?? papers[idx % papers.length],
       pinStyle: note.data.pinStyle ?? pinStyles[idx % pinStyles.length],
       tilt: `${tilts[idx % tilts.length]}deg`,
+      image: note.data.image ?? '',
+      imageCaption: note.data.imageCaption ?? '',
       charCount: plainText.length,
       searchText: `${note.data.title ?? ''} ${note.data.tags.join(' ')} ${note.body ?? ''}`.toLowerCase(),
       Content,
@@ -166,6 +168,31 @@ const latestDate = renderedNotes[0]?.dateStr ?? '----.--.--';
 
           {note.title && <h2 class="clipping-title">{note.title}</h2>}
 
+          {note.image && (
+            <figure class="film-wrap" style="margin: 0;">
+              <div class="film-frame">
+                <div class="film-edge-label">
+                  <span>TSUKIMI 400</span>
+                  <span>▶ {note.serial}A</span>
+                </div>
+                <div class="film-sprockets" aria-hidden="true" />
+                <div class="film-photo-box">
+                  <img
+                    src={note.image}
+                    alt={note.imageCaption || note.title || `第 ${note.serial} 号胶片贴纸`}
+                    loading="lazy"
+                  />
+                </div>
+                <div class="film-sprockets" aria-hidden="true" />
+                <div class="film-edge-label">
+                  <span>DX</span>
+                  <span>{note.dateStr}</span>
+                </div>
+              </div>
+              {note.imageCaption && <figcaption class="film-caption">{note.imageCaption}</figcaption>}
+            </figure>
+          )}
+
           <div class="clipping-body">
             <note.Content />
           </div>
@@ -204,6 +231,7 @@ const latestDate = renderedNotes[0]?.dateStr ?? '----.--.--';
       <button type="button" class="reader-close" id="readerClose">收起 ×</button>
       <div class="reader-meta" id="readerMeta"></div>
       <h2 class="reader-title" id="readerTitle"></h2>
+      <div class="reader-film" id="readerFilm" style="display: none;"></div>
       <div class="reader-body" id="readerBody"></div>
       <div class="reader-nav">
         <button type="button" class="reader-nav-btn" id="readerPrev">← 上一张</button>
@@ -228,6 +256,7 @@ const latestDate = renderedNotes[0]?.dateStr ?? '----.--.--';
     const readerClose = document.getElementById('readerClose');
     const readerMeta = document.getElementById('readerMeta');
     const readerTitle = document.getElementById('readerTitle');
+    const readerFilm = document.getElementById('readerFilm');
     const readerBody = document.getElementById('readerBody');
     const readerPrev = document.getElementById('readerPrev') as HTMLButtonElement | null;
     const readerNext = document.getElementById('readerNext') as HTMLButtonElement | null;
@@ -312,6 +341,7 @@ const latestDate = renderedNotes[0]?.dateStr ?? '----.--.--';
         .join('  ');
       const title = card.dataset.title ?? '';
       const bodyEl = card.querySelector('.clipping-body');
+      const filmEl = card.querySelector('.film-wrap');
 
       readerMeta.textContent = `NO. ${serial}  ·  ${date}${tags ? `  ·  ${tags}` : ''}`;
       if (title) {
@@ -320,6 +350,15 @@ const latestDate = renderedNotes[0]?.dateStr ?? '----.--.--';
       } else {
         readerTitle.textContent = '';
         readerTitle.style.display = 'none';
+      }
+      if (readerFilm) {
+        if (filmEl) {
+          readerFilm.innerHTML = filmEl.innerHTML;
+          readerFilm.style.display = 'block';
+        } else {
+          readerFilm.innerHTML = '';
+          readerFilm.style.display = 'none';
+        }
       }
       readerBody.innerHTML = bodyEl ? bodyEl.innerHTML : '';
 

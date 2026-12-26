@@ -65,8 +65,19 @@ const baseUrl = import.meta.env.BASE_URL;
       <button type="button" class="scroll-tube" id="scrollOpenBtn" aria-expanded="false" aria-controls="scrollBody">
         <span class="scroll-ribbon" aria-hidden="true"></span>
         <span class="scroll-tube-text" id="scrollTubeText">GitHub 通行函 · 未配置</span>
-        <span class="scroll-wax-seal" id="scrollWaxSeal" aria-hidden="true">印</span>
-        <span class="scroll-tube-hint">点击展开 ▾</span>
+        <span class="scroll-knot" id="scrollKnot" aria-hidden="true">
+          <svg viewBox="0 0 60 44" width="50" height="36">
+            <!-- Left & right bow loops -->
+            <path class="knot-cord" d="M29 19 C17 6, 4 10, 10 21 C14 27, 23 23, 29 20" fill="none" stroke="#9f362b" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
+            <path class="knot-cord" d="M31 19 C43 6, 56 10, 50 21 C46 27, 37 23, 31 20" fill="none" stroke="#9f362b" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
+            <!-- Softly trailing red cord tails -->
+            <path class="knot-cord" d="M28.5 22 C24 29, 20 35, 17 40" fill="none" stroke="#9f362b" stroke-width="2.3" stroke-linecap="round" />
+            <path class="knot-cord" d="M31.5 22 C36 29, 41 34, 44 40" fill="none" stroke="#9f362b" stroke-width="2.3" stroke-linecap="round" />
+            <!-- Central tight knot -->
+            <ellipse class="knot-core" cx="30" cy="20" rx="4.2" ry="3.4" fill="#9f362b" stroke="#6c1f17" stroke-width="0.9" />
+          </svg>
+        </span>
+        <span class="scroll-tube-hint">点击解开 ▾</span>
       </button>
 
       <div class="scroll-body" id="scrollBody">
@@ -276,7 +287,7 @@ const baseUrl = import.meta.env.BASE_URL;
     const scrollOpenBtn = document.getElementById('scrollOpenBtn') as HTMLButtonElement;
     const scrollCloseBtn = document.getElementById('scrollCloseBtn') as HTMLButtonElement;
     const scrollTubeText = document.getElementById('scrollTubeText')!;
-    const scrollWaxSeal = document.getElementById('scrollWaxSeal')!;
+    const scrollKnot = document.getElementById('scrollKnot')!;
 
     function setScrollOpen(open: boolean) {
       scrollInvite.classList.toggle('is-open', open);
@@ -284,8 +295,7 @@ const baseUrl = import.meta.env.BASE_URL;
     }
 
     function syncScrollState(connected: boolean, label?: string) {
-      scrollWaxSeal.classList.toggle('is-ok', connected);
-      scrollWaxSeal.textContent = connected ? '✓' : '印';
+      scrollKnot.classList.toggle('is-ok', connected);
       scrollTubeText.textContent = label ?? (connected ? 'GitHub 通行函 · 已连接' : 'GitHub 通行函 · 未配置');
       tokenBadge.classList.toggle('is-ok', connected);
     }

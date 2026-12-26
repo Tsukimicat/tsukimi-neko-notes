@@ -1285,45 +1285,58 @@ html[data-theme='night'] .board-surface {
   right: -4px;
 }
 
-/* Crimson silk ribbon wrapping the center */
+/* Thin crimson twine cord wrapping the center of the rolled tube */
 .scroll-ribbon {
   position: absolute;
-  top: -1px;
-  bottom: -1px;
+  top: -2px;
+  bottom: -2px;
   left: 50%;
-  width: 18px;
+  width: 3px;
   transform: translateX(-50%);
-  background: linear-gradient(90deg, #7d251c, #ab3b30 48%, #7d251c);
-  box-shadow: 0 2px 5px rgba(42, 12, 8, 0.35);
+  background: linear-gradient(90deg, #742219, #b23f32 50%, #6d1f17);
+  box-shadow: 0 1px 3px rgba(42, 12, 8, 0.36);
+  border-radius: 2px;
   pointer-events: none;
 }
 
-/* Wax seal stamp sitting on top of the ribbon */
-.scroll-wax-seal {
+/* Second subtle wrapped loop for realistic tied twine */
+.scroll-ribbon::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 5px;
+  width: 2.2px;
+  background: linear-gradient(90deg, #6d1f17, #a3382c 50%, #6d1f17);
+  box-shadow: 0 1px 2px rgba(42, 12, 8, 0.28);
+  border-radius: 2px;
+}
+
+/* Delicate red-cord bow knot sitting on top of the twine */
+.scroll-knot {
   position: relative;
-  z-index: 2;
-  width: 34px;
-  height: 34px;
+  z-index: 3;
+  width: 50px;
+  height: 36px;
   flex-shrink: 0;
-  border-radius: 50%;
-  background:
-    radial-gradient(circle at 35% 32%, #cf584a 0%, #9f362b 58%, #6d1f17 100%);
-  border: 1.5px solid rgba(68, 16, 12, 0.55);
-  box-shadow:
-    inset 0 1px 2px rgba(255, 210, 195, 0.4),
-    0 2px 6px rgba(42, 14, 10, 0.45);
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  color: #f6e7cf;
-  font-size: 0.78rem;
-  font-weight: 700;
+  filter: drop-shadow(0 2px 3px rgba(42, 14, 10, 0.34));
+  transition: transform 0.22s ease;
 }
 
-.scroll-wax-seal.is-ok {
-  background:
-    radial-gradient(circle at 35% 32%, #52916c 0%, #2f6b47 62%, #1d462e 100%);
-  border-color: rgba(24, 62, 39, 0.6);
+.scroll-tube:hover .scroll-knot {
+  transform: scale(1.07);
+}
+
+.scroll-knot.is-ok svg .knot-cord {
+  stroke: #2f6b47;
+}
+
+.scroll-knot.is-ok svg .knot-core {
+  fill: #2f6b47;
+  stroke: #1c442c;
 }
 
 .scroll-tube-text {

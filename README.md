@@ -9,6 +9,13 @@
 - 点击任意剪报即可展开阅读弹窗，支持上一张 / 下一张 / `Esc` 收起
 - 每条灵感都是独立的 Markdown 文件，Git 天然留存版本历史
 
+## 在线管理剪报（Sveltia CMS）
+
+访问 `https://tsukimicat.com/admin/`（或点击首页右上角 **`✎ 管理剪报`**），即可在可视化后台里**新建、编辑、删除剪报以及上传照片到 `public/images/`**，保存后自动提交到 GitHub 并触发重新部署。
+
+- **直接用 Token 登录（默认可用，无需额外服务）**：在登录页选择 **Sign In with Token**，填入对 `tsukimi-neko-notes` 仓库有 `Contents: Read and write` 权限的 GitHub Token。
+- **想要 GitHub OAuth 一键登录按钮**：可免费部署一个 [sveltia-cms-auth](https://github.com/sveltia/sveltia-cms-auth) Cloudflare Worker，然后取消 `public/admin/config.yml` 中 `base_url` 的注释并填入 Worker 地址。
+
 ## 日常如何新增一条灵感？
 
 在 `src/content/notes/` 目录下新建一个 `.md` 文件（例如 `2026-12-27-rain.md`），内容格式如下：

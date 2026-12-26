@@ -1,0 +1,591 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+const baseUrl = import.meta.env.BASE_URL;
+---
+
+<BaseLayout title="写新剪报 · 月见猫の灵感" description="在月见猫の灵感站内直接编写新剪报并发布到 GitHub 仓库。">
+  <!-- Compact Masthead -->
+  <header class="masthead paper-texture">
+    <div class="masthead-meta">
+      <span>WRITER DESK · 站内写字板</span>
+      <span>GitHub Contents API</span>
+      <span>直达 main 分支</span>
+    </div>
+
+    <div class="masthead-title-row">
+      <svg class="masthead-emblem" viewBox="0 0 64 64" aria-hidden="true">
+        <defs>
+          <filter id="stamp-rough-write" x="-10%" y="-10%" width="120%" height="120%">
+            <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="7" result="noise" />
+            <feDisplacementMap in="SourceGraphic" in2="noise" scale="1.1" xChannelSelector="R" yChannelSelector="G" />
+          </filter>
+        </defs>
+        <g filter="url(#stamp-rough-write)">
+          <circle cx="32" cy="32" r="28" fill="none" stroke="#9f362b" stroke-width="2.4" />
+          <circle cx="32" cy="32" r="24" fill="none" stroke="#9f362b" stroke-width="0.95" stroke-dasharray="4 2" />
+          <path d="M35 12a20 20 0 1 0 16 32 15.5 15.5 0 1 1-16-32z" fill="#9f362b" />
+          <g transform="translate(41 21) rotate(24) scale(0.24)" fill="#9f362b">
+            <ellipse cx="0" cy="4" rx="9.5" ry="7.2" />
+            <ellipse cx="-11" cy="-6" rx="3.5" ry="4.6" transform="rotate(-24 -11 -6)" />
+            <ellipse cx="-4.2" cy="-13" rx="3.4" ry="4.6" transform="rotate(-8 -4.2 -13)" />
+            <ellipse cx="4.2" cy="-13" rx="3.4" ry="4.6" transform="rotate(8 4.2 -13)" />
+            <ellipse cx="11" cy="-6" rx="3.5" ry="4.6" transform="rotate(24 11 -6)" />
+          </g>
+          <g transform="translate(48 29) rotate(42) scale(0.18)" fill="#9f362b">
+            <ellipse cx="0" cy="4" rx="9.5" ry="7.2" />
+            <ellipse cx="-11" cy="-6" rx="3.5" ry="4.6" transform="rotate(-24 -11 -6)" />
+            <ellipse cx="-4.2" cy="-13" rx="3.4" ry="4.6" transform="rotate(-8 -4.2 -13)" />
+            <ellipse cx="4.2" cy="-13" rx="3.4" ry="4.6" transform="rotate(8 4.2 -13)" />
+            <ellipse cx="11" cy="-6" rx="3.5" ry="4.6" transform="rotate(24 11 -6)" />
+          </g>
+          <g transform="translate(34 29) rotate(-14) scale(0.21)" fill="#9f362b">
+            <ellipse cx="0" cy="4" rx="9.5" ry="7.2" />
+            <ellipse cx="-11" cy="-6" rx="3.5" ry="4.6" transform="rotate(-24 -11 -6)" />
+            <ellipse cx="-4.2" cy="-13" rx="3.4" ry="4.6" transform="rotate(-8 -4.2 -13)" />
+            <ellipse cx="4.2" cy="-13" rx="3.4" ry="4.6" transform="rotate(8 4.2 -13)" />
+            <ellipse cx="11" cy="-6" rx="3.5" ry="4.6" transform="rotate(24 11 -6)" />
+          </g>
+        </g>
+      </svg>
+      <h1 class="masthead-title">写一张新剪报</h1>
+    </div>
+
+    <div class="masthead-subrow">
+      <p class="masthead-tagline">写完点「贴上公告栏」，自动提交到你的 GitHub 仓库。</p>
+      <div class="masthead-actions">
+        <a href={baseUrl} class="write-entry-link">← 返回公告栏</a>
+        <button type="button" class="theme-toggle" id="themeToggle">深夜台灯</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="writer-shell">
+    <!-- Local-only GitHub Token Configuration -->
+    <section class="writer-card paper-texture" aria-label="GitHub 连接设置">
+      <div class="writer-card-head">
+        <h2 class="writer-card-title">1. GitHub 连接凭证（仅保存在本机浏览器）</h2>
+        <span class="token-badge" id="tokenBadge">未配置 Token</span>
+      </div>
+
+      <p class="token-help">
+        去
+        <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener noreferrer">
+          GitHub 创建 Fine-grained Token
+        </a>
+        ：Repository access 选 <strong>Only select repositories → tsukimi-neko-notes</strong>，Permissions 里把
+        <strong>Contents</strong> 设为 <strong>Read and write</strong>。Token 只存储在你当前浏览器的
+        <code>localStorage</code> 中，不会写进网站代码。
+      </p>
+
+      <div class="writer-grid">
+        <div class="field">
+          <label class="field-label" for="repoInput">仓库（owner/repo）</label>
+          <input id="repoInput" class="field-input is-mono" type="text" value="Tsukimicat/tsukimi-neko-notes" />
+        </div>
+        <div class="field">
+          <label class="field-label" for="branchInput">分支</label>
+          <input id="branchInput" class="field-input is-mono" type="text" value="main" />
+        </div>
+      </div>
+
+      <div class="field">
+        <label class="field-label" for="tokenInput">Personal Access Token（Fine-grained）</label>
+        <input
+          id="tokenInput"
+          class="field-input is-mono"
+          type="password"
+          placeholder="github_pat_..."
+          autocomplete="off"
+        />
+      </div>
+
+      <div class="btn-row">
+        <button type="button" class="writer-btn" id="saveTokenBtn">保存到本机并验证</button>
+        <button type="button" class="writer-btn" id="clearTokenBtn">清除本机 Token</button>
+      </div>
+      <div class="writer-status" id="tokenStatus"></div>
+    </section>
+
+    <!-- Clipping Composer -->
+    <section class="writer-card paper-texture" aria-label="编辑新剪报">
+      <div class="writer-card-head">
+        <h2 class="writer-card-title">2. 写下灵感或贴一张照片</h2>
+        <span class="token-badge">自动生成 Markdown</span>
+      </div>
+
+      <form id="noteForm">
+        <div class="writer-grid">
+          <div class="field">
+            <label class="field-label" for="titleInput">标题（可选）</label>
+            <input id="titleInput" class="field-input" type="text" placeholder="留空也很好看，适合短句随想" />
+          </div>
+          <div class="field">
+            <label class="field-label" for="dateInput">日期</label>
+            <input id="dateInput" class="field-input is-mono" type="date" required />
+          </div>
+        </div>
+
+        <div class="field">
+          <label class="field-label" for="tagsInput">标签（用逗号或空格分隔）</label>
+          <input id="tagsInput" class="field-input" type="text" placeholder="例如：灵感, 夜晚, 照片" value="随想" />
+          <div class="quick-tags" id="quickTags">
+            {['灵感', '夜晚', '画面', '照片', '随想', '摘录', '生活', '创作'].map((t) => (
+              <button type="button" class="tag-btn" data-quick-tag={t}>+{t}</button>
+            ))}
+          </div>
+        </div>
+
+        <div class="writer-grid">
+          <div class="field">
+            <span class="field-label">纸张底色</span>
+            <div class="paper-swatches" id="paperSwatches">
+              <button type="button" class="swatch-btn active" data-paper="newsprint">
+                <span class="swatch-dot" style="background:#e4d7bc"></span>旧报
+              </button>
+              <button type="button" class="swatch-btn" data-paper="aged">
+                <span class="swatch-dot" style="background:#dac7a1"></span>泛黄
+              </button>
+              <button type="button" class="swatch-btn" data-paper="cream">
+                <span class="swatch-dot" style="background:#ebe1c9"></span>米白
+              </button>
+              <button type="button" class="swatch-btn" data-paper="manila">
+                <span class="swatch-dot" style="background:#d7bf91"></span>档案黄
+              </button>
+              <button type="button" class="swatch-btn" data-paper="kraft">
+                <span class="swatch-dot" style="background:#caa97c"></span>牛皮纸
+              </button>
+            </div>
+          </div>
+
+          <div class="field">
+            <label class="field-label" for="pinSelect">固定方式</label>
+            <select id="pinSelect" class="field-select">
+              <option value="tape">和纸胶带</option>
+              <option value="red-tack">红图钉</option>
+              <option value="brass-tack">黄铜图钉</option>
+              <option value="teal-tack">青色图钉</option>
+              <option value="clip">回形针</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="writer-grid">
+          <div class="field">
+            <label class="field-label" for="stampInput">右上角印章文字（可选）</label>
+            <input id="stampInput" class="field-input" type="text" placeholder="例如：置顶剪报 / 冲印样张 / 灵感备忘" />
+          </div>
+          <div class="field" style="justify-content: center; padding-top: 18px;">
+            <label class="check-inline">
+              <input id="pinnedInput" type="checkbox" />
+              <span>置顶在公告栏最前面</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Optional Photo Upload / External URL -->
+        <div class="writer-grid">
+          <div class="field">
+            <label class="field-label" for="imageFileInput">上传照片（自动套白色锯齿边并传至 public/images/）</label>
+            <input id="imageFileInput" class="field-input is-mono" type="file" accept="image/*" />
+          </div>
+          <div class="field">
+            <label class="field-label" for="imageUrlInput">或者直接填图片链接（可选）</label>
+            <input id="imageUrlInput" class="field-input is-mono" type="url" placeholder="https://..." />
+          </div>
+        </div>
+
+        <div class="field">
+          <label class="field-label" for="imageCaptionInput">照片下方短注（可选）</label>
+          <input id="imageCaptionInput" class="field-input" type="text" placeholder="例如：2026.12 · 晚风与窗灯" />
+        </div>
+
+        <div class="photo-upload-preview" id="photoPreviewWrap">
+          <div class="photo-print">
+            <img id="photoPreviewImg" class="photo-print-img" alt="冲印照片预览" />
+          </div>
+          <div class="photo-caption" id="photoPreviewCaption"></div>
+        </div>
+
+        <div class="field" style="margin-top: 14px;">
+          <label class="field-label" for="bodyInput">正文（支持 Markdown：**加粗**、&gt; 引用、- 列表）</label>
+          <textarea
+            id="bodyInput"
+            class="field-textarea"
+            placeholder="夜色未深，在这里写下一段路过脑海的文字…"
+          ></textarea>
+        </div>
+
+        <div class="btn-row">
+          <button type="submit" class="writer-btn writer-btn--primary" id="publishBtn">
+            贴上公告栏（提交到 GitHub）
+          </button>
+          <button type="reset" class="writer-btn" id="resetBtn">清空重来</button>
+        </div>
+        <div class="writer-status" id="publishStatus"></div>
+      </form>
+    </section>
+  </main>
+
+  <script>
+    const root = document.documentElement;
+    const themeToggle = document.getElementById('themeToggle');
+    function syncThemeLabel() {
+      if (!themeToggle) return;
+      themeToggle.textContent = root.getAttribute('data-theme') === 'night' ? '日光软木' : '深夜台灯';
+    }
+    syncThemeLabel();
+    themeToggle?.addEventListener('click', () => {
+      const next = root.getAttribute('data-theme') === 'night' ? 'day' : 'night';
+      if (next === 'night') root.setAttribute('data-theme', 'night');
+      else root.removeAttribute('data-theme');
+      try { localStorage.setItem('tsukimi-theme', next); } catch (_) {}
+      syncThemeLabel();
+    });
+
+    // Storage keys
+    const KEY_TOKEN = 'tsukimi-gh-token';
+    const KEY_REPO = 'tsukimi-gh-repo';
+    const KEY_BRANCH = 'tsukimi-gh-branch';
+
+    const repoInput = document.getElementById('repoInput') as HTMLInputElement;
+    const branchInput = document.getElementById('branchInput') as HTMLInputElement;
+    const tokenInput = document.getElementById('tokenInput') as HTMLInputElement;
+    const tokenBadge = document.getElementById('tokenBadge')!;
+    const tokenStatus = document.getElementById('tokenStatus')!;
+    const saveTokenBtn = document.getElementById('saveTokenBtn') as HTMLButtonElement;
+    const clearTokenBtn = document.getElementById('clearTokenBtn') as HTMLButtonElement;
+
+    const noteForm = document.getElementById('noteForm') as HTMLFormElement;
+    const titleInput = document.getElementById('titleInput') as HTMLInputElement;
+    const dateInput = document.getElementById('dateInput') as HTMLInputElement;
+    const tagsInput = document.getElementById('tagsInput') as HTMLInputElement;
+    const pinSelect = document.getElementById('pinSelect') as HTMLSelectElement;
+    const stampInput = document.getElementById('stampInput') as HTMLInputElement;
+    const pinnedInput = document.getElementById('pinnedInput') as HTMLInputElement;
+    const imageFileInput = document.getElementById('imageFileInput') as HTMLInputElement;
+    const imageUrlInput = document.getElementById('imageUrlInput') as HTMLInputElement;
+    const imageCaptionInput = document.getElementById('imageCaptionInput') as HTMLInputElement;
+    const photoPreviewWrap = document.getElementById('photoPreviewWrap')!;
+    const photoPreviewImg = document.getElementById('photoPreviewImg') as HTMLImageElement;
+    const photoPreviewCaption = document.getElementById('photoPreviewCaption')!;
+    const bodyInput = document.getElementById('bodyInput') as HTMLTextAreaElement;
+    const publishBtn = document.getElementById('publishBtn') as HTMLButtonElement;
+    const publishStatus = document.getElementById('publishStatus')!;
+
+    // Default date to local today
+    const now = new Date();
+    const yyyy = now.getFullYear();
+    const mm = String(now.getMonth() + 1).padStart(2, '0');
+    const dd = String(now.getDate()).padStart(2, '0');
+    dateInput.value = `${yyyy}-${mm}-${dd}`;
+
+    // Restore saved settings
+    try {
+      const savedRepo = localStorage.getItem(KEY_REPO);
+      const savedBranch = localStorage.getItem(KEY_BRANCH);
+      const savedToken = localStorage.getItem(KEY_TOKEN);
+      if (savedRepo) repoInput.value = savedRepo;
+      if (savedBranch) branchInput.value = savedBranch;
+      if (savedToken) {
+        tokenInput.value = savedToken;
+        tokenBadge.textContent = '已保存 Token';
+        tokenBadge.classList.add('is-ok');
+      }
+    } catch (_) {}
+
+    function showStatus(el: HTMLElement, html: string, kind: 'info' | 'ok' | 'err' = 'info') {
+      el.innerHTML = html;
+      el.classList.remove('is-error', 'is-success');
+      el.classList.add('is-visible');
+      if (kind === 'ok') el.classList.add('is-success');
+      if (kind === 'err') el.classList.add('is-error');
+    }
+
+    function escapeHtml(str: string) {
+      return str.replace(/[&<>"']/g, (ch) => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;',
+      }[ch] ?? ch));
+    }
+
+    saveTokenBtn.addEventListener('click', async () => {
+      const repo = repoInput.value.trim();
+      const branch = branchInput.value.trim() || 'main';
+      const token = tokenInput.value.trim();
+
+      if (!repo || !repo.includes('/') || !token) {
+        showStatus(tokenStatus, '请先填好仓库（如 <code>Tsukimicat/tsukimi-neko-notes</code>）和 Token。', 'err');
+        return;
+      }
+
+      saveTokenBtn.disabled = true;
+      showStatus(tokenStatus, '正在验证 GitHub 仓库访问权限…');
+      try {
+        const res = await fetch(`https://api.github.com/repos/${repo}`, {
+          headers: {
+            Authorization: `Bearer ${token}`,
+            Accept: 'application/vnd.github+json',
+          },
+        });
+        if (!res.ok) {
+          throw new Error(`HTTP ${res.status}：Token 无效或没有该仓库权限`);
+        }
+        const data = await res.json();
+        const canPush = Boolean(data.permissions?.push);
+        try {
+          localStorage.setItem(KEY_REPO, repo);
+          localStorage.setItem(KEY_BRANCH, branch);
+          localStorage.setItem(KEY_TOKEN, token);
+        } catch (_) {}
+        tokenBadge.textContent = canPush ? '已连接（可写入）' : '已连接（仅只读）';
+        tokenBadge.classList.toggle('is-ok', canPush);
+        showStatus(
+          tokenStatus,
+          canPush
+            ? `连接成功！已验证仓库 <strong>${escapeHtml(data.full_name)}</strong> 可正常写入。`
+            : '连接成功，但这个 Token 没有写入权限，请确保 Contents 权限设为 Read and write。',
+          canPush ? 'ok' : 'err'
+        );
+      } catch (err) {
+        showStatus(tokenStatus, escapeHtml(err instanceof Error ? err.message : String(err)), 'err');
+      } finally {
+        saveTokenBtn.disabled = false;
+      }
+    });
+
+    clearTokenBtn.addEventListener('click', () => {
+      try {
+        localStorage.removeItem(KEY_TOKEN);
+      } catch (_) {}
+      tokenInput.value = '';
+      tokenBadge.textContent = '未配置 Token';
+      tokenBadge.classList.remove('is-ok');
+      showStatus(tokenStatus, '已从本机浏览器清除 Token。');
+    });
+
+    // Paper swatch picker
+    let selectedPaper = 'newsprint';
+    const swatchBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('#paperSwatches .swatch-btn'));
+    for (const btn of swatchBtns) {
+      btn.addEventListener('click', () => {
+        selectedPaper = btn.dataset.paper ?? 'newsprint';
+        swatchBtns.forEach((b) => b.classList.toggle('active', b === btn));
+      });
+    }
+
+    // Quick tags
+    document.querySelectorAll<HTMLButtonElement>('#quickTags .tag-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const tag = btn.dataset.quickTag ?? '';
+        if (!tag) return;
+        const current = tagsInput.value
+          .split(/[,，\s]+/)
+          .map((t) => t.trim())
+          .filter(Boolean);
+        if (!current.includes(tag)) {
+          current.push(tag);
+          tagsInput.value = current.join(', ');
+        }
+      });
+    });
+
+    // Live serrated photo preview
+    let pendingFile: File | null = null;
+    function updatePhotoPreview() {
+      const caption = imageCaptionInput.value.trim();
+      photoPreviewCaption.textContent = caption;
+
+      if (pendingFile) {
+        const reader = new FileReader();
+        reader.onload = () => {
+          photoPreviewImg.src = String(reader.result);
+          photoPreviewWrap.classList.add('is-visible');
+        };
+        reader.readAsDataURL(pendingFile);
+        return;
+      }
+
+      const url = imageUrlInput.value.trim();
+      if (url) {
+        photoPreviewImg.src = url;
+        photoPreviewWrap.classList.add('is-visible');
+      } else {
+        photoPreviewWrap.classList.remove('is-visible');
+        photoPreviewImg.removeAttribute('src');
+      }
+    }
+
+    imageFileInput.addEventListener('change', () => {
+      pendingFile = imageFileInput.files?.[0] ?? null;
+      updatePhotoPreview();
+    });
+    imageUrlInput.addEventListener('input', updatePhotoPreview);
+    imageCaptionInput.addEventListener('input', () => {
+      photoPreviewCaption.textContent = imageCaptionInput.value.trim();
+    });
+
+    // Encoding helpers
+    function utf8ToBase64(text: string) {
+      const bytes = new TextEncoder().encode(text);
+      let binary = '';
+      for (let i = 0; i < bytes.length; i++) binary += String.fromCharCode(bytes[i]);
+      return btoa(binary);
+    }
+
+    function fileToBase64(file: File): Promise<string> {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const result = String(reader.result);
+          const idx = result.indexOf(',');
+          resolve(idx >= 0 ? result.slice(idx + 1) : result);
+        };
+        reader.onerror = () => reject(reader.error ?? new Error('读取图片失败'));
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function yamlString(val: string) {
+      return JSON.stringify(val);
+    }
+
+    async function ghPutFile(repo: string, branch: string, token: string, path: string, contentBase64: string, message: string) {
+      const res = await fetch(`https://api.github.com/repos/${repo}/contents/${path}`, {
+        method: 'PUT',
+        headers: {
+          Authorization: `Bearer ${token}`,
+          Accept: 'application/vnd.github+json',
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          message,
+          content: contentBase64,
+          branch,
+        }),
+      });
+      if (!res.ok) {
+        const errBody = await res.json().catch(() => ({}));
+        throw new Error(`上传 ${path} 失败（HTTP ${res.status}）：${errBody.message ?? '未知错误'}`);
+      }
+      return res.json();
+    }
+
+    noteForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      const repo = repoInput.value.trim();
+      const branch = branchInput.value.trim() || 'main';
+      const token = (tokenInput.value.trim() || localStorage.getItem(KEY_TOKEN) || '').trim();
+
+      if (!token) {
+        showStatus(publishStatus, '请先在上方填写并保存你的 GitHub Fine-grained Token。', 'err');
+        return;
+      }
+
+      const title = titleInput.value.trim();
+      const date = dateInput.value || `${yyyy}-${mm}-${dd}`;
+      const tags = tagsInput.value
+        .split(/[,，\s]+/)
+        .map((t) => t.trim())
+        .filter(Boolean);
+      const pinStyle = pinSelect.value;
+      const stamp = stampInput.value.trim();
+      const pinned = pinnedInput.checked;
+      const body = bodyInput.value.trim();
+      const imageCaption = imageCaptionInput.value.trim();
+      let imagePath = imageUrlInput.value.trim();
+
+      if (!body && !pendingFile && !imagePath) {
+        showStatus(publishStatus, '至少写一句话，或者贴一张照片再发布吧～', 'err');
+        return;
+      }
+
+      publishBtn.disabled = true;
+      const stampId = Date.now().toString(36);
+
+      try {
+        // Step 1: Upload local photo if selected
+        if (pendingFile) {
+          showStatus(publishStatus, '正在上传冲印照片到 <code>public/images/</code>…');
+          const extMatch = pendingFile.name.match(/\.([a-zA-Z0-9]+)$/);
+          const ext = extMatch ? extMatch[1].toLowerCase() : 'jpg';
+          const imgName = `${date}-${stampId}.${ext}`;
+          const imgBase64 = await fileToBase64(pendingFile);
+          await ghPutFile(
+            repo,
+            branch,
+            token,
+            `public/images/${imgName}`,
+            imgBase64,
+            `feat: upload photo ${imgName}`
+          );
+          imagePath = `/images/${imgName}`;
+        }
+
+        // Step 2: Build Markdown frontmatter
+        const lines: string[] = ['---'];
+        if (title) lines.push(`title: ${yamlString(title)}`);
+        lines.push(`date: ${date}`);
+        lines.push(`tags: [${(tags.length ? tags : ['随想']).map(yamlString).join(', ')}]`);
+        if (pinned) lines.push('pinned: true');
+        lines.push(`paper: ${selectedPaper}`);
+        lines.push(`pinStyle: ${pinStyle}`);
+        if (stamp) lines.push(`stamp: ${yamlString(stamp)}`);
+        if (imagePath) lines.push(`image: ${yamlString(imagePath)}`);
+        if (imageCaption) lines.push(`imageCaption: ${yamlString(imageCaption)}`);
+        lines.push('---', '');
+        if (body) lines.push(body, '');
+
+        const mdContent = lines.join('\n');
+        const notePath = `src/content/notes/${date}-${stampId}.md`;
+
+        showStatus(publishStatus, '正在提交新剪报到 GitHub 仓库…');
+        const result = await ghPutFile(
+          repo,
+          branch,
+          token,
+          notePath,
+          utf8ToBase64(mdContent),
+          `note: ${title || date}`
+        );
+
+        const fileUrl = result.content?.html_url ?? `https://github.com/${repo}`;
+        const actionsUrl = `https://github.com/${repo}/actions`;
+        showStatus(
+          publishStatus,
+          `🎉 已成功贴上公告栏！<br>` +
+          `文件：<a href="${escapeHtml(fileUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(notePath)}</a><br>` +
+          `GitHub Actions 正在自动重新部署（约 1 分钟后刷新 <strong>https://tsukimicat.com</strong> 即可看到）：` +
+          `<a href="${escapeHtml(actionsUrl)}" target="_blank" rel="noopener noreferrer">查看部署进度 ↗</a>`,
+          'ok'
+        );
+
+        noteForm.reset();
+        dateInput.value = `${yyyy}-${mm}-${dd}`;
+        tagsInput.value = '随想';
+        pendingFile = null;
+        photoPreviewWrap.classList.remove('is-visible');
+        photoPreviewImg.removeAttribute('src');
+        photoPreviewCaption.textContent = '';
+      } catch (err) {
+        showStatus(publishStatus, escapeHtml(err instanceof Error ? err.message : String(err)), 'err');
+      } finally {
+        publishBtn.disabled = false;
+      }
+    });
+
+    document.getElementById('resetBtn')?.addEventListener('click', () => {
+      pendingFile = null;
+      photoPreviewWrap.classList.remove('is-visible');
+      photoPreviewImg.removeAttribute('src');
+      photoPreviewCaption.textContent = '';
+      publishStatus.classList.remove('is-visible');
+      setTimeout(() => {
+        dateInput.value = `${yyyy}-${mm}-${dd}`;
+      }, 0);
+    });
+  </script>
+</BaseLayout>

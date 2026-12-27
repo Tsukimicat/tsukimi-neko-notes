@@ -1,0 +1,40 @@
+{
+  "name": "tsukimicat-board",
+  "main": "worker/index.js",
+  "compatibility_date": "2026-12-27",
+  "observability": {
+    "enabled": true,
+    "traces": {
+      "enabled": true
+    }
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "tsukimicat",
+      "database_id": "e4a31d20-2bed-4d78-b2bf-2ecbc07ad42f"
+    }
+  ],
+  "r2_buckets": [
+    {
+      "binding": "MEDIA",
+      "bucket_name": "tsukimicat"
+    }
+  ],
+  "kv_namespaces": [
+    {
+      "binding": "SESSIONS",
+      "id": "04f70b3041bc44c8851903438911d7a3"
+    }
+  ],
+  "routes": [
+    {
+      "pattern": "tsukimicat.com",
+      "custom_domain": true
+    },
+    {
+      "pattern": "www.tsukimicat.com",
+      "custom_domain": true
+    }
+  ]
+}
